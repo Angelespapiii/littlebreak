@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Break — Control de Tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue:#4846E7; --blue2:#2A2AB5; --blue-lt:#9999FF;
+  --orange:#FF5500; --orange2:#cc4400;
+  --bg:#F0F0FA; --bg2:#ffffff; --bg3:#F5F5FF;
+  --text:#111128; --text2:#555570; --text3:#9999b0;
+  --border:rgba(72,70,231,0.12); --border2:rgba(72,70,231,0.22);
+  --r:10px; --r2:16px; --r3:22px;
+  --font-h:'Nunito',sans-serif; --font-b:'DM Sans',sans-serif;
+  --shadow:0 2px 12px rgba(72,70,231,0.10);
+  --shadow2:0 4px 24px rgba(72,70,231,0.16);
+}
+html{background:var(--bg);overflow-x:hidden;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;overflow-x:hidden;}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh;width:100%;max-width:100vw;overflow-x:hidden;}
+
+/* SIDEBAR */
+.sidebar{background:var(--blue2);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.brand{padding:28px 24px 22px;border-bottom:1px solid rgba(255,255,255,0.1);}
+.brand-logo{display:flex;align-items:center;gap:12px;}
+.brand-badge{width:46px;height:46px;border-radius:14px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 10px rgba(255,85,0,0.4);}
+.brand-badge svg{width:24px;height:24px;color:#fff;}
+.brand-name{font-family:var(--font-h);font-size:20px;font-weight:900;color:#fff;letter-spacing:-0.5px;line-height:1.1;}
+.brand-name span{color:var(--orange);}
+.brand-sub{font-size:10px;color:rgba(255,255,255,0.45);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.nav{padding:18px 14px;flex:1;}
+.nav-label{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:0 10px;margin-bottom:5px;margin-top:18px;font-family:var(--font-h);font-weight:700;}
+.nav-label:first-child{margin-top:0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:600;color:rgba(255,255,255,0.55);border:1px solid transparent;transition:all 0.15s;font-family:var(--font-h);}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff;}
+.nav-item.active{background:rgba(255,255,255,0.13);color:#fff;border-color:rgba(255,255,255,0.18);}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:transparent;margin-left:auto;flex-shrink:0;transition:background 0.15s;}
+.nav-item.active .nav-dot{background:var(--orange);}
+.sidebar-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;color:rgba(255,255,255,0.3);font-family:var(--font-h);font-weight:600;}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;min-height:100vh;background:var(--bg);min-width:0;overflow-x:hidden;}
+.topbar{padding:20px 36px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);position:sticky;top:0;z-index:10;box-shadow:var(--shadow);}
+.topbar-title{font-family:var(--font-h);font-size:22px;font-weight:900;letter-spacing:-0.5px;color:var(--text);}
+.topbar-meta{font-size:12px;color:var(--text3);margin-top:1px;}
+.topbar-actions{display:flex;gap:8px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--r);font-size:13px;font-family:var(--font-h);font-weight:700;cursor:pointer;border:1.5px solid var(--border2);background:var(--bg2);color:var(--blue);transition:all 0.15s;}
+.btn:hover{background:var(--bg3);}
+.btn svg{width:14px;height:14px;}
+.btn-primary{background:var(--orange);color:#fff;border-color:var(--orange);box-shadow:0 3px 10px rgba(255,85,0,0.3);}
+.btn-primary:hover{background:var(--orange2);border-color:var(--orange2);}
+.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 3px 10px rgba(72,70,231,0.25);}
+.btn-blue:hover{background:var(--blue2);border-color:var(--blue2);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.content{padding:30px 36px;flex:1;}
+.section{display:none !important;}.section.active{display:block !important;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r2);padding:18px 20px;transition:all 0.15s;box-shadow:var(--shadow);}
+.stat-card:hover{border-color:var(--border2);box-shadow:var(--shadow2);}
+.stat-card.acc{border-color:var(--orange);background:#fff8f5;}
+.stat-card.bl{border-color:var(--blue);background:#f5f5ff;}
+.stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.stat-icon svg{width:17px;height:17px;}
+.stat-icon.or{background:rgba(255,85,0,0.12);color:var(--orange);}
+.stat-icon.bl{background:rgba(72,70,231,0.12);color:var(--blue);}
+.stat-icon.gr{background:rgba(22,163,74,0.12);color:#16a34a;}
+.stat-icon.am{background:rgba(217,119,6,0.12);color:#d97706;}
+.stat-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:4px;font-family:var(--font-h);font-weight:700;}
+.stat-value{font-family:var(--font-h);font-size:26px;font-weight:900;letter-spacing:-1px;color:var(--text);}
+.stat-value.or{color:var(--orange);}.stat-value.bl{color:var(--blue);}.stat-value.gr{color:#16a34a;}.stat-value.am{color:#d97706;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px;}
+
+/* TABLE */
+.table-wrap{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow);}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px;}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--bg2);}
+.table-title{font-family:var(--font-h);font-size:15px;font-weight:800;color:var(--text);}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+select,input[type=text],input[type=number],input[type=date],input[type=week],textarea{background:var(--bg3);border:1.5px solid var(--border);color:var(--text);border-radius:var(--r);font-family:var(--font-b);font-size:13px;padding:8px 12px;outline:none;transition:border-color 0.15s;-webkit-appearance:none;}
+select{cursor:pointer;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234846E7' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+select:focus,input:focus,textarea:focus{border-color:var(--blue);}
+select option{background:#fff;}
+thead th{text-align:left;padding:11px 16px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);font-weight:700;white-space:nowrap;font-family:var(--font-h);background:var(--bg3);}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#fafaff;}
+tbody td{padding:12px 16px;color:var(--text2);vertical-align:middle;}
+tbody td.bold{color:var(--text);font-weight:600;}
+tbody td.monto{color:var(--orange);font-weight:800;font-family:var(--font-h);font-size:14px;}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;font-family:var(--font-h);white-space:nowrap;}
+.badge-efectivo{background:#d1fae5;color:#065f46;}
+.badge-tarjeta{background:#dbeafe;color:#1e3a8a;}
+.badge-credito{background:#fef3c7;color:#92400e;}
+.badge-transf{background:#ede9fe;color:#4c1d95;}
+.icon-btn{background:none;border:1.5px solid transparent;color:var(--text3);cursor:pointer;border-radius:8px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.icon-btn:hover{background:#fff0ee;color:#e05c5c;border-color:#fca5a5;}
+.icon-btn svg{width:14px;height:14px;}
+.thumb-btn{background:none;border:1.5px solid var(--border);color:var(--blue);cursor:pointer;border-radius:8px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.thumb-btn:hover{background:var(--bg3);border-color:var(--blue);}
+.thumb-btn svg{width:14px;height:14px;}
+.empty-state{padding:60px 20px;text-align:center;color:var(--text3);}
+.empty-state svg{width:44px;height:44px;opacity:0.2;margin-bottom:12px;color:var(--blue);}
+.empty-state p{font-size:14px;font-family:var(--font-h);font-weight:700;margin-top:4px;}
+
+/* FORM */
+.form-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r2);padding:30px 32px;max-width:740px;box-shadow:var(--shadow);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px;}
+.form-group{display:flex;flex-direction:column;gap:7px;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:11px;letter-spacing:0.8px;text-transform:uppercase;color:var(--text3);font-weight:700;font-family:var(--font-h);}
+.form-group input,.form-group select,.form-group textarea{width:100%;font-size:13px;padding:10px 13px;}
+.form-group textarea{min-height:72px;resize:vertical;}
+
+/* PAGO */
+.pago-grid{display:flex;gap:8px;flex-wrap:wrap;}
+.pago-btn{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:13px;font-family:var(--font-h);font-weight:700;color:var(--text2);background:var(--bg3);transition:all 0.15s;user-select:none;}
+.pago-btn svg{width:15px;height:15px;}
+.pago-btn:hover{background:var(--bg2);color:var(--text);border-color:var(--border2);}
+.pago-btn.sel-Efectivo{border-color:#16a34a;color:#16a34a;background:#f0fdf4;}
+.pago-btn.sel-Tarjeta{border-color:var(--blue);color:var(--blue);background:#f5f5ff;}
+.pago-btn.sel-Crédito{border-color:#d97706;color:#d97706;background:#fffbeb;}
+.pago-btn.sel-Transferencia{border-color:#7c3aed;color:#7c3aed;background:#f5f3ff;}
+.pago-btn.sel-Listo{border-color:#16a34a;color:#16a34a;background:#f0fdf4;}
+.pago-btn.sel-proceso{border-color:var(--blue);color:var(--blue);background:#f5f5ff;}
+.pago-btn.sel-nopagado{border-color:#dc2626;color:#dc2626;background:#fff5f5;}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r2);padding:20px;cursor:pointer;transition:all 0.2s;background:var(--bg3);}
+.upload-zone:hover{border-color:var(--blue);background:#f0f0ff;}
+.upload-zone.has-file{border-style:solid;border-color:var(--blue);background:#f5f5ff;padding-bottom:0;}
+.upload-placeholder{text-align:center;padding:10px 0;}
+.upload-placeholder svg{width:30px;height:30px;color:var(--blue-lt);margin-bottom:8px;}
+.upload-placeholder p{font-size:13px;color:var(--text2);font-family:var(--font-h);font-weight:700;}
+.upload-placeholder span{font-size:11px;color:var(--text3);}
+#f-photo-input{display:none;}
+
+/* PHOTO PREVIEW INSIDE FORM */
+.photo-preview-wrap{display:none;position:relative;border-radius:var(--r2);overflow:hidden;background:#000;max-height:280px;}
+.photo-preview-wrap.show{display:block;}
+.photo-preview-wrap img{width:100%;max-height:280px;object-fit:contain;display:block;}
+.photo-preview-actions{position:absolute;top:8px;right:8px;display:flex;gap:6px;}
+.photo-action-btn{background:rgba(0,0,0,0.6);border:none;color:#fff;cursor:pointer;border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background 0.15s;backdrop-filter:blur(4px);}
+.photo-action-btn:hover{background:rgba(0,0,0,0.85);}
+.photo-action-btn svg{width:16px;height:16px;}
+
+/* FORM SUBMIT */
+.form-submit{display:flex;gap:10px;align-items:center;}
+.toast{display:none;align-items:center;gap:8px;font-size:13px;color:#16a34a;background:#f0fdf4;border:1.5px solid #bbf7d0;padding:9px 16px;border-radius:var(--r);font-family:var(--font-h);font-weight:700;}
+.toast.show{display:inline-flex;}
+.toast svg{width:14px;height:14px;}
+
+
+/* STATUS BADGES */
+.badge-listo     { background:#d1fae5; color:#065f46; }
+.badge-proceso   { background:#dbeafe; color:#1e3a8a; }
+.badge-nopagado  { background:#fee2e2; color:#991b1b; }
+
+/* PROVEEDORES CARD */
+.prov-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin-top:4px; }
+.prov-card { background:var(--bg2); border:1.5px solid var(--border); border-radius:var(--r2); padding:18px 20px; transition:all 0.15s; box-shadow:var(--shadow); cursor:default; }
+.prov-card:hover { border-color:var(--border2); box-shadow:var(--shadow2); }
+.prov-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
+.prov-card-name { font-family:var(--font-h); font-size:15px; font-weight:800; color:var(--text); }
+.prov-card-actions { display:flex; gap:4px; }
+.prov-field { font-size:12px; color:var(--text2); margin-bottom:5px; display:flex; gap:6px; }
+.prov-field-label { color:var(--text3); font-family:var(--font-h); font-weight:700; font-size:11px; min-width:80px; }
+.prov-add-card { border:2px dashed var(--border2); border-radius:var(--r2); padding:18px 20px; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; color:var(--blue); font-family:var(--font-h); font-weight:700; font-size:13px; transition:all 0.15s; background:var(--bg3); }
+.prov-add-card:hover { background:#f0f0ff; border-color:var(--blue); }
+.prov-add-card svg { width:18px; height:18px; }
+
+/* SEMANA */
+.week-nav{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+.week-arrow{width:36px;height:36px;border:1.5px solid var(--border2);border-radius:var(--r);background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--blue);transition:all 0.15s;}
+.week-arrow:hover{background:var(--bg3);}
+.week-arrow svg{width:16px;height:16px;}
+.week-title{font-family:var(--font-h);font-size:18px;font-weight:900;color:var(--text);flex:1;}
+.week-subtitle{font-size:12px;color:var(--text3);}
+.resumen-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.section-split{display:grid;grid-template-columns:300px 1fr;gap:20px;}
+.card-block{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r2);padding:20px 22px;box-shadow:var(--shadow);}
+.card-block h3{font-family:var(--font-h);font-size:14px;font-weight:800;color:var(--text);margin-bottom:14px;}
+.resumen-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.resumen-row:last-child{border-bottom:none;font-weight:700;color:var(--orange);}
+.resumen-row .rl{color:var(--text2);font-size:12px;}
+.resumen-row .rv{color:var(--text);font-family:var(--font-h);font-weight:700;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(42,42,181,0.3);backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border-radius:var(--r3);padding:0;max-width:560px;width:90%;box-shadow:0 20px 60px rgba(42,42,181,0.25);border:1.5px solid var(--border2);overflow:hidden;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.modal-head h3{font-family:var(--font-h);font-size:15px;font-weight:800;color:var(--text);}
+.modal-head-actions{display:flex;gap:8px;align-items:center;}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text3);width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:background 0.15s;}
+.modal-close:hover{background:var(--bg3);}
+.modal-close svg{width:16px;height:16px;}
+.modal-img-wrap{background:#111;display:flex;align-items:center;justify-content:center;max-height:500px;overflow:hidden;}
+.modal-img-wrap img{width:100%;max-height:500px;object-fit:contain;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr;}
+  .sidebar{position:relative;height:auto;}
+  .brand{padding:18px;}
+  .nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;}
+  .nav-label{display:none;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .section-split{grid-template-columns:1fr;}
+  .resumen-cards{grid-template-columns:1fr 1fr;}
+  .content{padding:18px;}
+  .topbar{padding:14px 18px;}
+  .form-card{padding:18px;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Little<span>Break</span></div>
+        <div class="brand-sub">Tickets & Compras</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" onclick="goTo('dashboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard<span class="nav-dot"></span>
+    </div>
+    <div class="nav-item" onclick="goTo('nuevo',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo ticket<span class="nav-dot"></span>
+    </div>
+    <div class="nav-item" onclick="goTo('historial',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+      Historial<span class="nav-dot"></span>
+    </div>
+    <div class="nav-item" onclick="goTo('semana',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Por semana<span class="nav-dot"></span>
+    </div>
+    <div class="nav-item" onclick="goTo('proveedores',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Proveedores<span class="nav-dot"></span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">● Datos guardados localmente</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-meta" id="topbar-meta">Resumen general de compras</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" onclick="exportCSV()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar CSV
+      </button>
+      <button class="btn btn-primary" onclick="goTo('nuevo',document.querySelectorAll('.nav-item')[1])">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo ticket
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="sec-dashboard" class="section active">
+      <div class="stats-grid" id="dash-stats"></div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Últimos tickets</div>
+          <button class="btn btn-primary btn-sm" onclick="goTo('nuevo',document.querySelectorAll('.nav-item')[1])">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nuevo ticket
+          </button>
+        </div>
+        <div id="dash-table"></div>
+      </div>
+    </div>
+
+    <!-- NUEVO -->
+    <div id="sec-nuevo" class="section">
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Proveedor *</label>
+            <input type="text" id="f-proveedor" placeholder="Ej. Grupo Lala, Bimbo..." list="prov-datalist" autocomplete="off" />
+            <datalist id="prov-datalist"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Sucursal</label>
+            <select id="f-tienda">
+              <option value="">Seleccionar...</option>
+              <option>Little Break Materno</option>
+              <option>Little Break Metropolitano</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Monto total ($MXN) *</label>
+            <input type="number" id="f-monto" placeholder="0.00" min="0" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Fecha de registro</label>
+            <input type="date" id="f-fecha-reg" />
+          </div>
+          <div class="form-group">
+            <label>Fecha de pago *</label>
+            <input type="date" id="f-fecha" />
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="f-categoria">
+              <option value="">Seleccionar...</option>
+              <option>Snacks & Botanas</option>
+              <option>Snacks Saludables</option>
+              <option>Bebidas Frías</option>
+              <option>Agua</option>
+              <option>Dulces & Golosinas</option>
+              <option>Alimentos Preparados</option>
+              <option>Panadería & Repostería</option>
+              <option>Higiene & Farmacia</option>
+              <option>Abarrotes Generales</option>
+              <option>Otros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Semana (auto si vacío)</label>
+            <input type="week" id="f-semana" />
+          </div>
+          <div class="form-group full">
+            <label>Forma de pago</label>
+            <div class="pago-grid" id="pago-grid">
+              <div class="pago-btn sel-Efectivo" data-val="Efectivo" onclick="selectPago(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="2" y1="12" x2="22" y2="12"/></svg>Efectivo
+              </div>
+              <div class="pago-btn" data-val="Tarjeta" onclick="selectPago(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Tarjeta
+              </div>
+              <div class="pago-btn" data-val="Crédito" onclick="selectPago(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Crédito
+              </div>
+              <div class="pago-btn" data-val="Transferencia" onclick="selectPago(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Transferencia
+              </div>
+            </div>
+          </div>
+
+          <!-- FOTO -->
+          <div class="form-group full">
+            <label>Estado del ticket</label>
+            <div class="pago-grid" id="estado-grid">
+              <div class="pago-btn sel-Listo" data-val="Listo" onclick="selectEstado(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>Listo
+              </div>
+              <div class="pago-btn" data-val="En proceso" onclick="selectEstado(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>En proceso
+              </div>
+              <div class="pago-btn" data-val="No pagado" onclick="selectEstado(this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>No pagado
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label>Foto del ticket</label>
+            <div class="upload-zone" id="upload-zone"
+              onclick="if(!fotoBase64)document.getElementById('f-photo-input').click()"
+              ondragover="event.preventDefault();this.style.borderColor='var(--blue)'"
+              ondragleave="this.style.borderColor=''"
+              ondrop="handleDrop(event)">
+              <div class="upload-placeholder" id="upload-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <p>Haz clic o arrastra la foto del ticket</p>
+                <span>JPG, PNG, WEBP — máx. 5MB</span>
+              </div>
+              <div class="photo-preview-wrap" id="photo-preview-wrap">
+                <img id="upload-preview" src="" alt="Vista previa" />
+                <div class="photo-preview-actions">
+                  <button class="photo-action-btn" onclick="event.stopPropagation();verFotoPreview()" title="Ver en grande">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                  </button>
+                  <button class="photo-action-btn" onclick="event.stopPropagation();descargarFotoPreview()" title="Descargar foto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  </button>
+                  <button class="photo-action-btn" onclick="event.stopPropagation();document.getElementById('f-photo-input').click()" title="Cambiar foto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="photo-action-btn" onclick="event.stopPropagation();limpiarFoto()" title="Quitar foto" style="background:rgba(220,38,38,0.7)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="f-photo-input" accept="image/*" onchange="handlePhoto(this)" />
+          </div>
+          </div>
+
+          <div class="form-group full">
+            <label>Notas / Folio de factura</label>
+            <textarea id="f-notas" placeholder="Ej. Factura #1234, entrega parcial, pago en 30 días..."></textarea>
+          </div>
+        </div>
+        <div class="form-submit">
+          <button class="btn btn-primary" onclick="guardar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:15px;height:15px"><polyline points="20 6 9 17 4 12"/></svg>
+            Guardar ticket
+          </button>
+          <div class="toast" id="toast">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span id="toast-msg"></span>
+          </div>
+        </div>
+      </div>
+
+    <!-- PROVEEDORES -->
+    <div id="sec-proveedores" class="section">
+      <div class="prov-grid" id="prov-grid-container"></div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div id="sec-historial" class="section">
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Todos los tickets</div>
+          <div class="filters">
+            <select id="fil-pago" onchange="renderHistorial()">
+              <option value="">Forma de pago</option>
+              <option>Efectivo</option><option>Tarjeta</option>
+              <option>Crédito</option><option>Transferencia</option>
+            </select>
+            <select id="fil-cat" onchange="renderHistorial()">
+              <option value="">Categoría</option>
+              <option>Snacks & Botanas</option>
+              <option>Snacks Saludables</option>
+              <option>Bebidas Frías</option>
+              <option>Agua</option>
+              <option>Dulces & Golosinas</option>
+              <option>Alimentos Preparados</option>
+              <option>Panadería & Repostería</option>
+              <option>Higiene & Farmacia</option>
+              <option>Abarrotes Generales</option>
+              <option>Otros</option>
+            </select>
+            <input type="text" id="fil-search" placeholder="Buscar proveedor..." oninput="renderHistorial()" style="width:160px" />
+          </div>
+        </div>
+        <div id="hist-table"></div>
+      </div>
+    </div>
+
+    <!-- SEMANA -->
+    <div id="sec-semana" class="section">
+      <div class="week-nav">
+        <button class="week-arrow" onclick="cambiarSemana(-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <div class="week-title" id="wk-title"></div>
+          <div class="week-subtitle" id="wk-sub"></div>
+        </div>
+        <button class="week-arrow" onclick="cambiarSemana(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="resumen-cards" id="wk-stats"></div>
+      <div class="section-split" id="wk-split"></div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="modal-editar" onclick="if(event.target===this)cerrarEditar()">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-head">
+      <h3>Editar ticket</h3>
+      <div class="modal-head-actions">
+        <button class="btn btn-primary btn-sm" onclick="guardarEdicion()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg>
+          Guardar cambios
+        </button>
+        <button class="modal-close" onclick="cerrarEditar()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div style="padding:24px 28px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <input type="hidden" id="e-id" />
+      <div class="form-group">
+        <label>Proveedor *</label>
+        <input type="text" id="e-proveedor" list="prov-datalist-edit" autocomplete="off" />
+        <datalist id="prov-datalist-edit"></datalist>
+      </div>
+      <div class="form-group">
+        <label>Sucursal</label>
+        <select id="e-tienda">
+          <option value="">Seleccionar...</option>
+          <option>Little Break Materno</option>
+          <option>Little Break Metropolitano</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Monto ($MXN) *</label>
+        <input type="number" id="e-monto" min="0" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>Fecha de registro</label>
+        <input type="date" id="e-fecha-reg" />
+      </div>
+      <div class="form-group">
+        <label>Fecha de pago *</label>
+        <input type="date" id="e-fecha" />
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="e-categoria">
+          <option value="">Seleccionar...</option>
+          <option>Snacks & Botanas</option>
+          <option>Snacks Saludables</option>
+          <option>Bebidas Frías</option>
+          <option>Agua</option>
+          <option>Dulces & Golosinas</option>
+          <option>Alimentos Preparados</option>
+          <option>Panadería & Repostería</option>
+          <option>Higiene & Farmacia</option>
+          <option>Abarrotes Generales</option>
+          <option>Otros</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Forma de pago</label>
+        <select id="e-pago">
+          <option>Efectivo</option><option>Tarjeta</option>
+          <option>Crédito</option><option>Transferencia</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="e-estado">
+          <option>Listo</option>
+          <option>En proceso</option>
+          <option>No pagado</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Notas / Folio</label>
+        <textarea id="e-notas" style="min-height:60px"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL PROVEEDOR -->
+<div class="modal-overlay" id="modal-prov" onclick="if(event.target===this)cerrarModalProv()">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-head">
+      <h3 id="modal-prov-title">Nuevo proveedor</h3>
+      <div class="modal-head-actions">
+        <button class="btn btn-primary btn-sm" onclick="guardarProveedor()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:13px;height:13px"><polyline points="20 6 9 17 4 12"/></svg>
+          Guardar
+        </button>
+        <button class="modal-close" onclick="cerrarModalProv()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div style="padding:22px 28px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <input type="hidden" id="p-id" />
+      <div class="form-group full">
+        <label>Empresa / Nombre *</label>
+        <input type="text" id="p-empresa" placeholder="Ej. Sabritas, Bimbo..." />
+      </div>
+      <div class="form-group">
+        <label>Celular / Teléfono</label>
+        <input type="text" id="p-celular" placeholder="81 1234 5678" />
+      </div>
+      <div class="form-group">
+        <label>Contacto</label>
+        <input type="text" id="p-contacto" placeholder="Nombre del vendedor" />
+      </div>
+      <div class="form-group">
+        <label>Días para pedir</label>
+        <input type="text" id="p-dias-pedir" placeholder="Ej. Lunes y Jueves" />
+      </div>
+      <div class="form-group">
+        <label>Días que llega</label>
+        <input type="text" id="p-dias-llega" placeholder="Ej. Martes y Viernes" />
+      </div>
+      <div class="form-group full">
+        <label>Datos extra / Notas</label>
+        <textarea id="p-notas" placeholder="Condiciones de pago, mínimo de pedido, etc." style="min-height:70px"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOTO -->
+<div class="modal-overlay" id="modal-foto" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Foto del ticket</h3>
+      <div class="modal-head-actions">
+        <button class="btn btn-sm" id="modal-dl-btn" onclick="descargarFotoModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar
+        </button>
+        <button class="modal-close" onclick="cerrarModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-img-wrap">
+      <img id="modal-img" src="" alt="Foto del ticket" />
+    </div>
+  </div>
+</div>
+
+<script>
+let tickets = [];
+let formaPago = 'Efectivo';
+let semOffset = 0;
+let fotoBase64 = null;
+let estadoTicket = 'Listo';
+let proveedores = [];
+let modalFotoSrc = null;
+let modalFotoName = 'ticket';
+
+// ── INDEXEDDB STORAGE (works with file:// and https://) ──
+const DB_NAME = 'LittleBreakDB';
+const DB_STORE = 'tickets';
+let _db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (_db) { resolve(_db); return; }
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('proveedores')) db.createObjectStore('proveedores', { keyPath: 'id' });
+    };
+    req.onsuccess = e => { _db = e.target.result; resolve(_db); };
+    req.onerror = e => reject(e);
+  });
+}
+
+async function save() {
+  try {
+    const db = await openDB();
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    const store = tx.objectStore(DB_STORE);
+    // Clear and rewrite all tickets
+    store.clear();
+    tickets.forEach(t => store.put(t));
+    return new Promise((res, rej) => {
+      tx.oncomplete = res;
+      tx.onerror = rej;
+    });
+  } catch(e) {
+    console.error('Save error:', e);
+  }
+}
+
+async function loadFromStorage() {
+  try {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readonly');
+      const req = tx.objectStore(DB_STORE).getAll();
+      req.onsuccess = () => {
+        const data = req.result || [];
+        // Sort newest first by id
+        data.sort((a, b) => b.id - a.id);
+        resolve(data);
+      };
+      req.onerror = () => resolve([]);
+    });
+  } catch(e) {
+    return [];
+  }
+}
+
+function fmt(n) { return '$' + n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(s) { return new Date(s+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}); }
+
+function getWeekKey(d) {
+  const dt = new Date(d+'T12:00:00');
+  const jan1 = new Date(dt.getFullYear(),0,1);
+  const wk = Math.ceil(((dt-jan1)/86400000+jan1.getDay()+1)/7);
+  return `${dt.getFullYear()}-W${String(wk).padStart(2,'0')}`;
+}
+function weekDates(key) {
+  const [yr,wk] = key.split('-W');
+  const jan1 = new Date(+yr,0,1);
+  const start = new Date(jan1.getTime()+(+wk-1)*7*86400000);
+  const end = new Date(start.getTime()+6*86400000);
+  const f = d=>d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+  return {wk,yr,label:`${f(start)} — ${f(end)}, ${yr}`};
+}
+function getCurrentWeekKey() {
+  const d = new Date(); d.setDate(d.getDate()+semOffset*7);
+  return getWeekKey(d.toISOString().slice(0,10));
+}
+function estadoBadge(e) {
+  return {Listo:'badge-listo','En proceso':'badge-proceso','No pagado':'badge-nopagado'}[e]||'badge-listo';
+}
+
+function badgeClass(p) {
+  return {Efectivo:'badge-efectivo',Tarjeta:'badge-tarjeta',Crédito:'badge-credito',Transferencia:'badge-transf'}[p]||'';
+}
+
+function goTo(id,el) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('sec-'+id).classList.add('active');
+  const titles={dashboard:['Dashboard','Resumen general de compras'],nuevo:['Nuevo ticket','Registra un ticket de compra'],historial:['Historial completo','Todos los tickets registrados'],proveedores:['Proveedores','Directorio de proveedores y días de entrega'],semana:['Resumen semanal','Análisis por semana']};
+  const t=titles[id];
+  document.getElementById('topbar-title').textContent=t[0];
+  document.getElementById('topbar-meta').textContent=t[1];
+  if(id==='dashboard') renderDash();
+  if(id==='historial') renderHistorial();
+  if(id==='semana') renderSemana();
+  if(id==='proveedores') renderProveedores();
+}
+
+function selectPago(el) {
+  document.querySelectorAll('#pago-grid .pago-btn').forEach(b=>b.className='pago-btn');
+  formaPago = el.dataset.val;
+  el.classList.add('sel-'+formaPago);
+}
+
+function selectEstado(el) {
+  document.querySelectorAll('#estado-grid .pago-btn').forEach(b => b.className = 'pago-btn');
+  estadoTicket = el.dataset.val;
+  const key = estadoTicket === 'Listo' ? 'sel-Listo' : estadoTicket === 'En proceso' ? 'sel-proceso' : 'sel-nopagado';
+  el.classList.add(key);
+}
+
+// ── FOTO ──
+function handlePhoto(input) {
+  const file = input.files[0];
+  if(!file) return;
+  if(file.size > 5*1024*1024){ alert('La foto debe pesar menos de 5MB.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    fotoBase64 = e.target.result;
+    document.getElementById('upload-preview').src = fotoBase64;
+    document.getElementById('photo-preview-wrap').classList.add('show');
+    document.getElementById('upload-placeholder').style.display = 'none';
+    document.getElementById('upload-zone').classList.add('has-file');
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').style.borderColor = '';
+  const file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')){
+    const dt = new DataTransfer(); dt.items.add(file);
+    const input = document.getElementById('f-photo-input');
+    input.files = dt.files; handlePhoto(input);
+  }
+}
+
+function limpiarFoto() {
+  fotoBase64 = null;
+  document.getElementById('f-photo-input').value = '';
+  document.getElementById('upload-preview').src = '';
+  document.getElementById('photo-preview-wrap').classList.remove('show');
+  document.getElementById('upload-placeholder').style.display = '';
+  document.getElementById('upload-zone').classList.remove('has-file');
+}
+
+function verFotoPreview() {
+  abrirModal(fotoBase64, 'Foto del ticket (preview)');
+}
+
+function descargarFotoPreview() {
+  descargarImagen(fotoBase64, 'ticket_preview.jpg');
+}
+
+function descargarImagen(src, nombre) {
+  const a = document.createElement('a');
+  a.href = src; a.download = nombre; a.click();
+}
+
+
+function guardar() {
+  const prov = document.getElementById('f-proveedor').value.trim();
+  const monto = parseFloat(document.getElementById('f-monto').value);
+  const fecha = document.getElementById('f-fecha').value;
+  if(!prov||!monto||!fecha){ alert('Completa proveedor, monto y fecha.'); return; }
+
+  const tienda = document.getElementById('f-tienda').value;
+  const pago = formaPago;
+  const categoria = document.getElementById('f-categoria').value;
+  const notas = document.getElementById('f-notas').value.trim();
+  const semana = document.getElementById('f-semana').value || getWeekKey(fecha);
+  const fechaReg = document.getElementById('f-fecha-reg').value || new Date().toISOString().slice(0,10);
+  const estado = estadoTicket;
+
+  // Duplicate check — same provider + same amount + same payment date + same store
+  const dup = tickets.find(t =>
+    t.proveedor === prov &&
+    t.monto === monto &&
+    t.fecha === fecha &&
+    t.tienda === tienda
+  );
+
+  if(dup) {
+    abrirDuplicado({prov, monto, fecha, fechaReg, tienda, pago, categoria, notas, semana, estado});
+    return;
+  }
+
+  _commitTicket({prov, monto, fecha, fechaReg, tienda, pago, categoria, notas, semana, estado});
+}
+
+function _commitTicket({prov, monto, fecha, fechaReg, tienda, pago, categoria, notas, semana, estado}) {
+  const t = {
+    id: Date.now(), proveedor: prov,
+    tienda, monto, fecha, fechaReg, pago, categoria, semana, notas,
+    estado: estado || 'Listo',
+    foto: fotoBase64
+  };
+  tickets.unshift(t);
+  save().then(() => {
+    renderDash();
+  });
+
+  // Reset form
+  ['f-proveedor','f-monto','f-notas','f-semana'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-tienda').value = '';
+  document.getElementById('f-categoria').value = '';
+  document.getElementById('f-fecha').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('f-fecha-reg').value = new Date().toISOString().slice(0, 10);
+  // Reset pago
+  document.querySelectorAll('#pago-grid .pago-btn').forEach(b => b.className = 'pago-btn');
+  document.querySelector('#pago-grid .pago-btn[data-val="Efectivo"]').classList.add('sel-Efectivo');
+  formaPago = 'Efectivo';
+  // Reset estado
+  document.querySelectorAll('#estado-grid .pago-btn').forEach(b => b.className = 'pago-btn');
+  document.querySelector('#estado-grid .pago-btn[data-val="Listo"]').classList.add('sel-Listo');
+  estadoTicket = 'Listo';
+  limpiarFoto();
+
+  mostrarExito(prov, monto);
+}
+
+function mostrarExito(prov, monto) {
+  document.getElementById('exito-prov').textContent = prov;
+  document.getElementById('exito-monto').textContent = fmt(monto);
+  const ov = document.getElementById('overlay-exito');
+  const card = document.getElementById('exito-card');
+  ov.style.display = 'flex';
+  requestAnimationFrame(() => {
+    card.style.opacity = '1';
+    card.style.transform = 'translateY(0)';
+  });
+  setTimeout(() => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(10px)';
+    setTimeout(() => { ov.style.display = 'none'; }, 300);
+  }, 2800);
+}
+
+
+
+function abrirDuplicado(data) {
+  document.getElementById('dup-prov').textContent = data.prov;
+  document.getElementById('dup-monto').textContent = fmt(data.monto);
+  document.getElementById('dup-fecha').textContent = fmtDate(data.fecha);
+  document.getElementById('modal-duplicado').classList.add('open');
+  window._pendingDup = data;
+}
+
+function confirmarDuplicado() {
+  document.getElementById('modal-duplicado').classList.remove('open');
+  if(window._pendingDup) { _commitTicket(window._pendingDup); window._pendingDup = null; }
+}
+
+function cancelarDuplicado() {
+  document.getElementById('modal-duplicado').classList.remove('open');
+  window._pendingDup = null;
+}
+
+function eliminar(id) {
+  if(!confirm('¿Eliminar este ticket?')) return;
+  tickets = tickets.filter(t=>t.id!==id);
+  save().then(() => { renderHistorial(); renderDash(); });
+}
+
+function verFoto(id) {
+  const t = tickets.find(x=>x.id===id);
+  if(!t||!t.foto) return;
+  modalFotoSrc = t.foto;
+  modalFotoName = `ticket_${t.proveedor}_${t.fecha}.jpg`.replace(/\s/g,'_');
+  document.getElementById('modal-img').src = t.foto;
+  document.getElementById('modal-title').textContent = `${t.proveedor} — ${fmtDate(t.fecha)}`;
+  document.getElementById('modal-foto').classList.add('open');
+}
+
+function abrirModal(src, titulo) {
+  modalFotoSrc = src;
+  modalFotoName = 'ticket_preview.jpg';
+  document.getElementById('modal-img').src = src;
+  document.getElementById('modal-title').textContent = titulo;
+  document.getElementById('modal-foto').classList.add('open');
+}
+
+function cerrarModal() { document.getElementById('modal-foto').classList.remove('open'); }
+
+function descargarFotoModal() {
+  if(modalFotoSrc) descargarImagen(modalFotoSrc, modalFotoName);
+}
+
+function tableHTML(rows, limit) {
+  const data = limit ? rows.slice(0,limit) : rows;
+  if(!data.length) return `<div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <p>Sin tickets registrados</p></div>`;
+  return `<div class="table-scroll"><table>
+    <thead><tr><th>Proveedor</th><th>Tienda</th><th>Categoría</th><th>F. Registro</th><th>F. Pago</th><th>Semana</th><th>Estado</th><th>Pago</th><th>Monto</th><th>Notas</th><th>Foto</th><th></th></tr></thead>
+    <tbody>${data.map(t=>`<tr>
+      <td class="bold">${t.proveedor}</td>
+      <td>${t.tienda||'—'}</td>
+      <td>${t.categoria||'—'}</td>
+      <td style="font-size:12px">${t.fechaReg ? fmtDate(t.fechaReg) : '—'}</td>
+      <td style="font-size:12px">${fmtDate(t.fecha)}</td>
+      <td style="font-size:11px;color:var(--text3)">${t.semana||'—'}</td>
+      <td><span class="badge ${estadoBadge(t.estado)}">${t.estado||'Listo'}</span></td>
+      <td><span class="badge ${badgeClass(t.pago)}">${t.pago}</span></td>
+      <td class="monto">${fmt(t.monto)}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${t.notas||'—'}</td>
+      <td>${t.foto?`<button class="thumb-btn" onclick="verFoto(${t.id})" title="Ver foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>`:'<span style="color:var(--text3);font-size:12px">—</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="thumb-btn" onclick="abrirEditar(${t.id})" title="Editar" style="margin-right:4px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="icon-btn" onclick="eliminar(${t.id})" title="Eliminar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+
+
+function abrirEditar(id) {
+  id = Number(id);
+  const t = tickets.find(x=>Number(x.id)===id);
+  if(!t) return;
+  updateProvDatalist();
+  document.getElementById('e-id').value = t.id;
+  document.getElementById('e-proveedor').value = t.proveedor || '';
+  document.getElementById('e-tienda').value = t.tienda || '';
+  document.getElementById('e-monto').value = t.monto || '';
+  document.getElementById('e-fecha').value = t.fecha || '';
+  document.getElementById('e-fecha-reg').value = t.fechaReg || t.fecha || '';
+  document.getElementById('e-categoria').value = t.categoria || '';
+  document.getElementById('e-pago').value = t.pago || 'Efectivo';
+  document.getElementById('e-estado').value = t.estado || 'Listo';
+  document.getElementById('e-notas').value = t.notas || '';
+  document.getElementById('modal-editar').classList.add('open');
+}
+
+function cerrarEditar() {
+  document.getElementById('modal-editar').classList.remove('open');
+}
+
+function guardarEdicion() {
+  const id = Number(document.getElementById('e-id').value);
+  const prov = document.getElementById('e-proveedor').value.trim();
+  const monto = parseFloat(document.getElementById('e-monto').value);
+  const fecha = document.getElementById('e-fecha').value;
+  if(!prov||!monto||!fecha){ alert('Completa proveedor, monto y fecha.'); return; }
+
+  const idx = tickets.findIndex(t=>Number(t.id)===id);
+  if(idx === -1) return;
+  tickets[idx] = {
+    ...tickets[idx],
+    proveedor: prov,
+    tienda: document.getElementById('e-tienda').value,
+    monto,
+    fecha,
+    fechaReg: document.getElementById('e-fecha-reg').value || fecha,
+    categoria: document.getElementById('e-categoria').value,
+    pago: document.getElementById('e-pago').value,
+    estado: document.getElementById('e-estado').value,
+    notas: document.getElementById('e-notas').value.trim(),
+    semana: getWeekKey(fecha)
+  };
+  save().then(() => {
+    cerrarEditar();
+    renderHistorial();
+    renderDash();
+  });
+
+  // toast
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = `Ticket de ${prov} actualizado correctamente`;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+
+
+
+
+
+// ── PROVEEDORES ──
+function renderProveedores() {
+  const container = document.getElementById('prov-grid-container');
+  let html = `<div class="prov-add-card" onclick="abrirModalProv()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Agregar proveedor
+  </div>`;
+  proveedores.forEach(p => {
+    html += `<div class="prov-card">
+      <div class="prov-card-top">
+        <div class="prov-card-name">${p.empresa}</div>
+        <div class="prov-card-actions">
+          <button class="thumb-btn" onclick="abrirModalProv(${p.id})" title="Editar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="eliminarProv(${p.id})" title="Eliminar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+      </div>
+      ${p.contacto ? `<div class="prov-field"><span class="prov-field-label">Contacto</span>${p.contacto}</div>` : ''}
+      ${p.celular ? `<div class="prov-field"><span class="prov-field-label">Celular</span>${p.celular}</div>` : ''}
+      ${p.diasPedir ? `<div class="prov-field"><span class="prov-field-label">Pedir</span>${p.diasPedir}</div>` : ''}
+      ${p.diasLlega ? `<div class="prov-field"><span class="prov-field-label">Llega</span>${p.diasLlega}</div>` : ''}
+      ${p.notas ? `<div class="prov-field"><span class="prov-field-label">Notas</span>${p.notas}</div>` : ''}
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function abrirModalProv(id) {
+  const p = id ? proveedores.find(x => x.id === id) : null;
+  document.getElementById('modal-prov-title').textContent = p ? 'Editar proveedor' : 'Nuevo proveedor';
+  document.getElementById('p-id').value = p ? p.id : '';
+  document.getElementById('p-empresa').value = p ? p.empresa : '';
+  document.getElementById('p-celular').value = p ? p.celular : '';
+  document.getElementById('p-contacto').value = p ? p.contacto : '';
+  document.getElementById('p-dias-pedir').value = p ? p.diasPedir : '';
+  document.getElementById('p-dias-llega').value = p ? p.diasLlega : '';
+  document.getElementById('p-notas').value = p ? p.notas : '';
+  document.getElementById('modal-prov').classList.add('open');
+}
+
+function cerrarModalProv() {
+  document.getElementById('modal-prov').classList.remove('open');
+}
+
+function guardarProveedor() {
+  const empresa = document.getElementById('p-empresa').value.trim();
+  if (!empresa) { alert('El nombre de la empresa es obligatorio.'); return; }
+  const id = document.getElementById('p-id').value;
+
+  // Duplicate proveedor check (only when creating new)
+  if (!id) {
+    const existe = proveedores.find(p => p.empresa.toLowerCase() === empresa.toLowerCase());
+    if (existe) {
+      alert(`"${empresa}" ya está registrado como proveedor.`);
+      return;
+    }
+  }
+
+  const data = {
+    id: id ? Number(id) : Date.now(),
+    empresa,
+    celular: document.getElementById('p-celular').value.trim(),
+    contacto: document.getElementById('p-contacto').value.trim(),
+    diasPedir: document.getElementById('p-dias-pedir').value.trim(),
+    diasLlega: document.getElementById('p-dias-llega').value.trim(),
+    notas: document.getElementById('p-notas').value.trim()
+  };
+  if (id) {
+    const idx = proveedores.findIndex(p => p.id === Number(id));
+    if (idx >= 0) proveedores[idx] = data;
+  } else {
+    proveedores.unshift(data);
+  }
+  saveProveedores().then(() => {
+    updateProvDatalist();
+    cerrarModalProv();
+    renderProveedores();
+  });
+}
+
+function eliminarProv(id) {
+  if (!confirm('¿Eliminar este proveedor?')) return;
+  proveedores = proveedores.filter(p => p.id !== id);
+  saveProveedores().then(() => renderProveedores());
+}
+
+// ── IndexedDB for proveedores ──
+const PROV_STORE = 'proveedores';
+
+function openDBProv() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 2);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(PROV_STORE)) {
+        db.createObjectStore(PROV_STORE, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('tickets')) {
+        db.createObjectStore('tickets', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = e => { _db = e.target.result; resolve(_db); };
+    req.onerror = e => reject(e);
+  });
+}
+
+async function saveProveedores() {
+  try {
+    const db = await openDBProv();
+    const tx = db.transaction(PROV_STORE, 'readwrite');
+    const store = tx.objectStore(PROV_STORE);
+    store.clear();
+    proveedores.forEach(p => store.put(p));
+    return new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+  } catch(e) { console.error('SaveProv error:', e); }
+}
+
+async function loadProveedores() {
+  try {
+    const db = await openDBProv();
+    return new Promise((resolve) => {
+      const tx = db.transaction(PROV_STORE, 'readonly');
+      const req = tx.objectStore(PROV_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  } catch(e) { return []; }
+}
+
+function updateProvDatalist() {
+  const opts = proveedores.map(p => `<option value="${p.empresa}">`).join('');
+  const dl = document.getElementById('prov-datalist');
+  if (dl) dl.innerHTML = opts;
+  const dl2 = document.getElementById('prov-datalist-edit');
+  if (dl2) dl2.innerHTML = opts;
+}
+
+function renderDash() {
+  const total = tickets.reduce((s,t)=>s+t.monto,0);
+  const credito = tickets.filter(t=>t.pago==='Crédito').reduce((s,t)=>s+t.monto,0);
+  const provs = new Set(tickets.map(t=>t.proveedor)).size;
+  const wk = getWeekKey(new Date().toISOString().slice(0,10));
+  const semTotal = tickets.filter(t=>(t.semana||getWeekKey(t.fecha))===wk).reduce((s,t)=>s+t.monto,0);
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card acc"><div class="stat-icon or"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label">Total gastado</div><div class="stat-value or">${fmt(total)}</div><div class="stat-sub">${tickets.length} tickets</div></div>
+    <div class="stat-card bl"><div class="stat-icon bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="stat-label">Esta semana</div><div class="stat-value bl">${fmt(semTotal)}</div><div class="stat-sub">semana en curso</div></div>
+    <div class="stat-card"><div class="stat-icon am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-label">En crédito</div><div class="stat-value am">${fmt(credito)}</div><div class="stat-sub">pendiente</div></div>
+    <div class="stat-card"><div class="stat-icon gr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-label">Proveedores</div><div class="stat-value gr">${provs}</div><div class="stat-sub">distintos</div></div>`;
+  document.getElementById('dash-table').innerHTML = tableHTML(tickets, 8);
+  // Quick action row
+  const qa = document.getElementById('dash-quick');
+  if(qa) qa.style.display = 'flex';
+}
+
+function renderHistorial() {
+  const fp=document.getElementById('fil-pago').value;
+  const fc=document.getElementById('fil-cat').value;
+  const fs=document.getElementById('fil-search').value.toLowerCase();
+  const filtered=tickets.filter(t=>(!fp||t.pago===fp)&&(!fc||t.categoria===fc)&&(!fs||t.proveedor.toLowerCase().includes(fs)));
+  document.getElementById('hist-table').innerHTML=tableHTML(filtered);
+}
+
+function renderSemana() {
+  const wk=getCurrentWeekKey();
+  const info=weekDates(wk);
+  document.getElementById('wk-title').textContent=`Semana ${info.wk}`;
+  document.getElementById('wk-sub').textContent=info.label;
+  const wkT=tickets.filter(t=>(t.semana||getWeekKey(t.fecha))===wk);
+  const total=wkT.reduce((s,t)=>s+t.monto,0);
+  const cred=wkT.filter(t=>t.pago==='Crédito').reduce((s,t)=>s+t.monto,0);
+  const efs=wkT.filter(t=>t.pago==='Efectivo').reduce((s,t)=>s+t.monto,0);
+  document.getElementById('wk-stats').innerHTML=`
+    <div class="stat-card acc"><div class="stat-label">Total semana</div><div class="stat-value or">${fmt(total)}</div><div class="stat-sub">${wkT.length} tickets</div></div>
+    <div class="stat-card"><div class="stat-label">Efectivo</div><div class="stat-value gr">${fmt(efs)}</div></div>
+    <div class="stat-card"><div class="stat-label">Crédito</div><div class="stat-value am">${fmt(cred)}</div></div>`;
+  const byPago={},byCat={};
+  wkT.forEach(t=>{byPago[t.pago]=(byPago[t.pago]||0)+t.monto;if(t.categoria)byCat[t.categoria]=(byCat[t.categoria]||0)+t.monto;});
+  let left=`<div class="card-block"><h3>Por forma de pago</h3>`;
+  if(!Object.keys(byPago).length){left+=`<p style="font-size:13px;color:var(--text3)">Sin tickets esta semana</p>`;}
+  else{Object.entries(byPago).forEach(([k,v])=>{left+=`<div class="resumen-row"><span class="rl">${k}</span><span class="rv">${fmt(v)}</span></div>`;});}
+  left+=`</div>`;
+  if(Object.keys(byCat).length){
+    left+=`<div class="card-block" style="margin-top:12px"><h3>Por categoría</h3>`;
+    Object.entries(byCat).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{
+      const pct=total?Math.round(v/total*100):0;
+      left+=`<div class="resumen-row"><span class="rl">${k}</span><span class="rv">${pct}% · ${fmt(v)}</span></div>`;
+    });
+    if(total) left+=`<div class="resumen-row"><span class="rl">Total</span><span>${fmt(total)}</span></div>`;
+    left+=`</div>`;
+  }
+  document.getElementById('wk-split').innerHTML=`<div>${left}</div><div><div class="table-wrap">${tableHTML(wkT)}</div></div>`;
+}
+
+function cambiarSemana(dir){semOffset+=dir;renderSemana();}
+
+function exportCSV(){
+  const headers=['ID','Proveedor','Tienda','Monto','Fecha','Pago','Categoria','Semana','Notas','Tiene foto'];
+  const rows=tickets.map(t=>[t.id,t.proveedor,t.tienda,t.monto,t.fecha,t.pago,t.categoria,t.semana,t.notas,t.foto?'Sí':'No'].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`little_break_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+document.getElementById('f-fecha').value = new Date().toISOString().slice(0, 10);
+document.getElementById('f-fecha-reg').value = new Date().toISOString().slice(0, 10);
+Promise.all([loadFromStorage(), loadProveedores()]).then(([tData, pData]) => {
+  tickets = tData;
+  proveedores = pData;
+  updateProvDatalist();
+  renderDash();
+});
+</script>
+
+<!-- ÉXITO -->
+<div id="overlay-exito" style="display:none;position:fixed;inset:0;z-index:200;pointer-events:none;align-items:center;justify-content:center;">
+  <div id="exito-card" style="background:var(--bg2);border:2px solid #16a34a;border-radius:var(--r3);padding:28px 36px;text-align:center;box-shadow:0 20px 60px rgba(22,163,74,0.2);max-width:360px;width:90%;transform:translateY(10px);opacity:0;transition:all 0.3s ease;">
+    <div style="width:52px;height:52px;background:#f0fdf4;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="width:26px;height:26px"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div style="font-family:var(--font-h);font-size:18px;font-weight:900;color:var(--text);margin-bottom:6px">¡Ticket guardado!</div>
+    <div style="font-size:13px;color:var(--text2);font-family:var(--font-h);font-weight:600"><span id="exito-prov"></span></div>
+    <div style="font-size:22px;font-weight:900;font-family:var(--font-h);color:var(--orange);margin-top:6px" id="exito-monto"></div>
+  </div>
+</div>
+
+<!-- DUPLICADO -->
+<div class="modal-overlay" id="modal-duplicado" onclick="if(event.target===this)cancelarDuplicado()">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <h3 style="color:#d97706">⚠ Ticket posiblemente duplicado</h3>
+      <button class="modal-close" onclick="cancelarDuplicado()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:22px 28px">
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:16px;font-family:var(--font-h);font-weight:600">
+        Ya existe un ticket registrado con exactamente los mismos datos:
+      </p>
+      <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--r2);padding:14px 16px;margin-bottom:20px">
+        <div style="font-family:var(--font-h);font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px" id="dup-prov"></div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--text2);font-family:var(--font-h);font-weight:600">
+          <span id="dup-monto" style="color:var(--orange)"></span>
+          <span id="dup-fecha"></span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" style="flex:1" onclick="cancelarDuplicado()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          No, cancelar
+        </button>
+        <button class="btn btn-primary" style="flex:1" onclick="confirmarDuplicado()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>
+          Sí, guardar igual
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
