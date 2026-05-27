@@ -61,7 +61,7 @@ body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height
 .section{display:none !important;}.section.active{display:block !important;}
 
 /* STATS */
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px;}
 .stat-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--r2);padding:18px 20px;transition:all 0.15s;box-shadow:var(--shadow);}
 .stat-card:hover{border-color:var(--border2);box-shadow:var(--shadow2);}
 .stat-card.acc{border-color:var(--orange);background:#fff8f5;}
@@ -215,7 +215,7 @@ tbody td.monto{color:var(--orange);font-weight:800;font-family:var(--font-h);fon
   .brand{padding:18px;}
   .nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px;}
   .nav-label{display:none;}
-  .stats-grid{grid-template-columns:1fr 1fr;}
+  .stats-grid{grid-template-columns:1fr 1fr 1fr;}
   .section-split{grid-template-columns:1fr;}
   .resumen-cards{grid-template-columns:1fr 1fr;}
   .content{padding:18px;}
@@ -447,11 +447,18 @@ tbody td.monto{color:var(--orange);font-weight:800;font-family:var(--font-h);fon
       <div class="table-wrap">
         <div class="table-header">
           <div class="table-title">Todos los tickets</div>
-          <div class="filters">
+          <div class="filters" style="flex-wrap:wrap;gap:8px">
+            <input type="text" id="fil-search" placeholder="Buscar proveedor..." oninput="renderHistorial()" style="width:150px" />
             <select id="fil-pago" onchange="renderHistorial()">
               <option value="">Forma de pago</option>
               <option>Efectivo</option><option>Tarjeta</option>
               <option>Crédito</option><option>Transferencia</option>
+            </select>
+            <select id="fil-estado" onchange="renderHistorial()">
+              <option value="">Estado</option>
+              <option>Listo</option>
+              <option>En proceso</option>
+              <option>No pagado</option>
             </select>
             <select id="fil-cat" onchange="renderHistorial()">
               <option value="">Categoría</option>
@@ -466,7 +473,15 @@ tbody td.monto{color:var(--orange);font-weight:800;font-family:var(--font-h);fon
               <option>Abarrotes Generales</option>
               <option>Otros</option>
             </select>
-            <input type="text" id="fil-search" placeholder="Buscar proveedor..." oninput="renderHistorial()" style="width:160px" />
+            <select id="fil-semana" onchange="renderHistorial()">
+              <option value="">Semana</option>
+            </select>
+            <input type="date" id="fil-fecha-desde" onchange="renderHistorial()" title="Desde" style="width:140px" />
+            <input type="date" id="fil-fecha-hasta" onchange="renderHistorial()" title="Hasta" style="width:140px" />
+            <button class="btn btn-sm" onclick="limpiarFiltros()" style="padding:7px 12px;font-size:12px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              Limpiar
+            </button>
           </div>
         </div>
         <div id="hist-table"></div>
@@ -1180,12 +1195,15 @@ function updateProvDatalist() {
 function renderDash() {
   const total = tickets.reduce((s,t)=>s+t.monto,0);
   const credito = tickets.filter(t=>t.pago==='Crédito').reduce((s,t)=>s+t.monto,0);
+  const noPagado = tickets.filter(t=>(t.estado||'Listo')==='No pagado').reduce((s,t)=>s+t.monto,0);
+  const noPagadoCount = tickets.filter(t=>(t.estado||'Listo')==='No pagado').length;
   const provs = new Set(tickets.map(t=>t.proveedor)).size;
   const wk = getWeekKey(new Date().toISOString().slice(0,10));
   const semTotal = tickets.filter(t=>(t.semana||getWeekKey(t.fecha))===wk).reduce((s,t)=>s+t.monto,0);
   document.getElementById('dash-stats').innerHTML=`
     <div class="stat-card acc"><div class="stat-icon or"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="stat-label">Total gastado</div><div class="stat-value or">${fmt(total)}</div><div class="stat-sub">${tickets.length} tickets</div></div>
     <div class="stat-card bl"><div class="stat-icon bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="stat-label">Esta semana</div><div class="stat-value bl">${fmt(semTotal)}</div><div class="stat-sub">semana en curso</div></div>
+    <div class="stat-card" style="border-color:#fca5a5;background:#fff5f5"><div class="stat-icon" style="background:rgba(220,38,38,0.1);color:#dc2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div><div class="stat-label">No pagado</div><div class="stat-value" style="color:#dc2626">${fmt(noPagado)}</div><div class="stat-sub">${noPagadoCount} ticket${noPagadoCount!==1?'s':''} pendiente${noPagadoCount!==1?'s':''}</div></div>
     <div class="stat-card"><div class="stat-icon am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="stat-label">En crédito</div><div class="stat-value am">${fmt(credito)}</div><div class="stat-sub">pendiente</div></div>
     <div class="stat-card"><div class="stat-icon gr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="stat-label">Proveedores</div><div class="stat-value gr">${provs}</div><div class="stat-sub">distintos</div></div>`;
   document.getElementById('dash-table').innerHTML = tableHTML(tickets, 8);
@@ -1195,11 +1213,51 @@ function renderDash() {
 }
 
 function renderHistorial() {
-  const fp=document.getElementById('fil-pago').value;
-  const fc=document.getElementById('fil-cat').value;
-  const fs=document.getElementById('fil-search').value.toLowerCase();
-  const filtered=tickets.filter(t=>(!fp||t.pago===fp)&&(!fc||t.categoria===fc)&&(!fs||t.proveedor.toLowerCase().includes(fs)));
-  document.getElementById('hist-table').innerHTML=tableHTML(filtered);
+  const fp  = document.getElementById('fil-pago').value;
+  const fc  = document.getElementById('fil-cat').value;
+  const fs  = document.getElementById('fil-search').value.toLowerCase();
+  const fe  = document.getElementById('fil-estado').value;
+  const fsk = document.getElementById('fil-semana').value;
+  const fd1 = document.getElementById('fil-fecha-desde').value;
+  const fd2 = document.getElementById('fil-fecha-hasta').value;
+
+  const filtered = tickets.filter(t => {
+    if (fp  && t.pago !== fp) return false;
+    if (fc  && t.categoria !== fc) return false;
+    if (fe  && (t.estado || 'Listo') !== fe) return false;
+    if (fs  && !t.proveedor.toLowerCase().includes(fs)) return false;
+    if (fsk && (t.semana || getWeekKey(t.fecha)) !== fsk) return false;
+    if (fd1 && t.fecha < fd1) return false;
+    if (fd2 && t.fecha > fd2) return false;
+    return true;
+  });
+
+  // Update semana dropdown with available weeks
+  const semanaEl = document.getElementById('fil-semana');
+  const currentVal = semanaEl.value;
+  const semanas = [...new Set(tickets.map(t => t.semana || getWeekKey(t.fecha)))].sort().reverse();
+  semanaEl.innerHTML = '<option value="">Semana</option>' +
+    semanas.map(s => {
+      const info = weekDates(s);
+      return `<option value="${s}" ${s === currentVal ? 'selected' : ''}>${info.label}</option>`;
+    }).join('');
+
+  // Show count
+  const title = document.querySelector('#sec-historial .table-title');
+  if (title) title.textContent = filtered.length === tickets.length
+    ? 'Todos los tickets'
+    : `${filtered.length} de ${tickets.length} tickets`;
+
+  document.getElementById('hist-table').innerHTML = tableHTML(filtered);
+}
+
+function limpiarFiltros() {
+  ['fil-pago','fil-cat','fil-estado','fil-semana','fil-search'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fil-fecha-desde').value = '';
+  document.getElementById('fil-fecha-hasta').value = '';
+  renderHistorial();
 }
 
 function renderSemana() {
